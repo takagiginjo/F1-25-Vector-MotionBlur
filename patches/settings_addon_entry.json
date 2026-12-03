@@ -1,0 +1,13 @@
+{
+  "id": "custom.vector-motion-blur",
+  "name": "Vector Motion Blur Experimental",
+  "version": "0.1.0",
+  "author": "OpenAI / local test",
+  "description": "Experimental Swofty post-processing pass for F1 25. Attempts to read the game's DLSS motion vectors and apply a depth-aware vector motion blur before the HUD. Offline use only.",
+  "enabled": true,
+  "locked": false,
+  "folder": "Graphics",
+  "dlls": [],
+  "enable_commands": [],
+  "options": []
+}

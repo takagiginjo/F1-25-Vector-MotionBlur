@@ -1,0 +1,42 @@
+name: Build Vector Motion Blur DXIL
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'postfx-src/**'
+      - 'scripts/**'
+      - 'patches/**'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate DXC and compile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cmd = Get-Command dxc.exe -ErrorAction SilentlyContinue
+          if ($cmd) { $dxc = $cmd.Source } else {
+            $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+            $dxc = Get-ChildItem $sdk -Recurse -Filter dxc.exe -File | Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (!$dxc) { throw 'DXC not found on runner' }
+          Write-Host "Using $dxc"
+          New-Item -ItemType Directory -Force postfx | Out-Null
+          & $dxc -T cs_6_0 -E main -O3 -Fo postfx/vector_mb_00.dxil postfx-src/vector_mb_00.hlsl
+          if ($LASTEXITCODE -ne 0) { throw "DXC failed: $LASTEXITCODE" }
+          if (!(Test-Path postfx/vector_mb_00.dxil)) { throw 'Missing output' }
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item postfx,postfx-src,scripts,patches -Destination dist -Recurse
+          Copy-Item README.txt dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F1-25-VectorMB-v0.1-compiled
+          path: dist/
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+{
+  "shader": "postfx/vector_mb_00.dxil",
+  "name": "vector-mb-experimental",
+  "addon": "Vector Motion Blur Experimental",
+  "options": [],
+  "budget_ms": 2.5,
+  "addon_id": "custom.vector-motion-blur",
+  "live": [],
+  "inputs": [
+    "eaid://ego_package/dlss_motion_vectors.image",
+    "eaid://ego_package/dlss_linear_depth.image"
+  ],
+  "output": "",
+  "threads": [8, 8],
+  "raw": false
+}
